@@ -9,7 +9,9 @@ use crate::engine::{encode_loop, is_unicode_noncharacter};
 ///
 /// escapes single quotes by doubling them (`'` → `''`). NUL bytes are
 /// removed (they can cause truncation in many SQL implementations).
-/// unicode non-characters are replaced with space.
+/// unicode non-characters are replaced with a space: a raw one does not end
+/// the literal, but a `'...'` literal has no escape for a code point, and
+/// passing it through raw would loosen the encoder.
 ///
 /// suitable for PostgreSQL, SQLite, SQL Server, Oracle, and MySQL/MariaDB
 /// with `NO_BACKSLASH_ESCAPES` enabled.
@@ -22,6 +24,7 @@ use crate::engine::{encode_loop, is_unicode_noncharacter};
 /// assert_eq!(for_sql("it's"), "it''s");
 /// assert_eq!(for_sql("hello"), "hello");
 /// assert_eq!(for_sql(r"back\slash"), r"back\slash");
+/// assert_eq!(for_sql("a\u{FFFE}b"), "a b");
 /// ```
 pub fn for_sql(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
@@ -54,7 +57,9 @@ fn write_sql_encoded<W: fmt::Write>(out: &mut W, c: char, _next: Option<char>) -
 ///
 /// escapes single quotes, backslashes, NUL bytes, and control characters
 /// using MySQL's backslash escape sequences. unicode non-characters are
-/// replaced with space.
+/// replaced with a space: a raw one does not end the literal, but MySQL has
+/// no escape for a code point, and passing it through raw would loosen the
+/// encoder.
 ///
 /// # examples
 ///
@@ -65,6 +70,7 @@ fn write_sql_encoded<W: fmt::Write>(out: &mut W, c: char, _next: Option<char>) -
 /// assert_eq!(for_sql_backslash(r"back\slash"), r"back\\slash");
 /// assert_eq!(for_sql_backslash("line\nbreak"), r"line\nbreak");
 /// assert_eq!(for_sql_backslash("null\x00byte"), r"null\0byte");
+/// assert_eq!(for_sql_backslash("a\u{FFFE}b"), "a b");
 /// ```
 pub fn for_sql_backslash(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
