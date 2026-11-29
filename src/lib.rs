@@ -275,6 +275,16 @@
 //! | Control-Z (`\x1A`) | `\Z` |
 //! | unicode non-characters | space |
 //!
+//! #### non-characters
+//!
+//! a raw unicode non-character does not end either literal form, and SQLite,
+//! PostgreSQL, MySQL and MariaDB read it back unchanged. but neither form has
+//! an escape for a code point. PostgreSQL's `U&'...'` and `E'...'` literals
+//! do, and SQLite, MySQL and MariaDB reject both. keeping the character would
+//! mean passing it through raw, and this crate does not stop encoding a
+//! character without a security review. so both encoders replace it with a
+//! space, which loses the character.
+//!
 //! #### security notes
 //!
 //! - **parameterized queries are always preferred.** these encoders exist for
