@@ -1,5 +1,10 @@
 # changelog
 
+## Unreleased
+
+- **breaking:** `for_json` now escapes `&` as `\u0026`. raw in an XHTML `<script>`, where character references are resolved before the script runs, `&quot;` in the data ended the string and let the rest run as code
+- the docs of `for_json`, `for_sql` and `for_sql_backslash` now say that the bidi formatting controls (U+202A-U+202E, U+2066-U+2069) pass through raw, and why
+
 ## [0.12.0] - 2026-12-01
 
 - **breaking:** `for_rust_string`, `for_rust_char` and `for_rust_char_checked` now escape the unicode non-characters (U+FDD0-U+FDEF, U+nFFFE, U+nFFFF) as `\u{HHHH}` instead of replacing them with a space. `rustc` accepts them raw in a literal, so the space only lost data (#80)

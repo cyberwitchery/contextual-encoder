@@ -203,10 +203,19 @@
 //! - `<` → `\u003c`, `/` → `\/` (keeps the HTML tokenizer in script data
 //!   state when JSON is embedded in an HTML `<script>` block, so the block's
 //!   `</script>` still closes it. RFC 8259 §7 explicitly permits `\/`)
+//! - `&` → `\u0026` (an XHTML `<script>` resolves character references before
+//!   the script runs, so a raw `&quot;` would end the string there)
 //! - U+2028 → `\u2028`, U+2029 → `\u2029` (line/paragraph separators;
 //!   mandatory because JSON is often embedded in `<script>` blocks where
 //!   these would terminate the JavaScript string literal)
 //! - all other characters pass through unchanged
+//!
+//! #### bidi formatting controls
+//!
+//! U+202A-U+202E and U+2066-U+2069 pass through raw. they cannot end a JSON
+//! string, and JSON is data that a program reads, where the javascript, CSS and
+//! rust encoders write source that a person reviews. a raw direction override
+//! can still reorder how the document reads in an editor.
 //!
 //! ### Rust
 //!
@@ -284,6 +293,14 @@
 //! mean passing it through raw, and this crate does not stop encoding a
 //! character without a security review. so both encoders replace it with a
 //! space, which loses the character.
+//!
+//! #### bidi formatting controls
+//!
+//! both encoders pass U+202A-U+202E and U+2066-U+2069 through raw. they cannot
+//! end either literal form, but a direction override in the data can reorder how
+//! the surrounding statement reads. the javascript, CSS and rust encoders escape
+//! them. neither SQL form has an escape for them, and replacing them with a
+//! space would damage right-to-left text that uses them legitimately.
 //!
 //! #### security notes
 //!

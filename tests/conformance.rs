@@ -48,7 +48,7 @@ enum Deviation {
     CssNoncharacters,
     /// xml 1.1 character references have no leading zero (`&#x1;`).
     Xml11RefWidth,
-    /// `for_json` escapes `/` and leaves `&` and `>` raw.
+    /// `for_json` escapes `/` and leaves `>` raw.
     Json,
     /// the javascript and css encoders escape the bidi formatting controls.
     TextDirection,
@@ -1776,8 +1776,22 @@ mod json {
     }
 
     #[test]
-    fn ampersand_not_escaped() {
-        deviation!(Json, for_json("a&b"), "a&b");
+    fn ampersand_escaped() {
+        // an XHTML <script> resolves character references before the script runs
+        upstream!(for_json("a&b"), "a\\u0026b");
+        deviation!(
+            Json,
+            for_json("&quot;;alert(1);//"),
+            "\\u0026quot;;alert(1);\\/\\/"
+        );
+    }
+
+    #[test]
+    fn text_direction_controls_pass_through() {
+        for c in ('\u{202A}'..='\u{202E}').chain('\u{2066}'..='\u{2069}') {
+            let input = format!("a{c}b");
+            std::assert_eq!(for_json(&input), input);
+        }
     }
 
     #[test]
@@ -1828,6 +1842,15 @@ mod sql {
     use super::*;
 
     // -- for_sql: standard SQL string literals --
+
+    #[test]
+    fn text_direction_controls_pass_through() {
+        for c in ('\u{202A}'..='\u{202E}').chain('\u{2066}'..='\u{2069}') {
+            let input = format!("a{c}b");
+            non_owasp!(for_sql(input), input);
+            non_owasp!(for_sql_backslash(input), input);
+        }
+    }
 
     #[test]
     fn sql_single_quote_doubled() {
