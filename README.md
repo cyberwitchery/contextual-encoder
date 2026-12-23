@@ -125,7 +125,7 @@ untrusted strings for safe embedding in source code literals.
 
 | function | safe for | notes |
 |----------|----------|-------|
-| `for_json` | JSON string values | `\uHHHH` escapes (no `\xHH`), escapes `<`, `/` and U+2028/U+2029 for `<script>` safety |
+| `for_json` | JSON string values | `\uHHHH` escapes (no `\xHH`), escapes `<`, `/`, `&` and U+2028/U+2029 for `<script>` safety, XHTML included; the bidi formatting controls pass through |
 
 #### Rust
 
@@ -142,6 +142,10 @@ untrusted strings for safe embedding in source code literals.
 |----------|----------|-------|
 | `for_sql` | standard SQL string literals (`'...'`) | doubles `'` to `''`, removes NUL; backslash passes through |
 | `for_sql_backslash` | MySQL/MariaDB string literals (`'...'`) | C-style backslash escaping (`\'`, `\\`, `\n`, etc.) |
+
+both pass the bidi formatting controls (U+202A-U+202E, U+2066-U+2069) through
+raw. they cannot end the literal, neither form has an escape for them, and
+replacing them with a space would damage right-to-left text.
 
 ## unsupported / dangerous contexts
 

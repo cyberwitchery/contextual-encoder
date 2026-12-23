@@ -11,7 +11,9 @@ use crate::engine::{encode_loop, is_unicode_noncharacter};
 /// removed (they can cause truncation in many SQL implementations).
 /// unicode non-characters are replaced with a space: a raw one does not end
 /// the literal, but a `'...'` literal has no escape for a code point, and
-/// passing it through raw would loosen the encoder.
+/// passing it through raw would loosen the encoder. the bidi formatting
+/// controls (U+202A-U+202E, U+2066-U+2069) pass through raw: they do not end
+/// the literal, and a space in their place would damage right-to-left text.
 ///
 /// suitable for PostgreSQL, SQLite, SQL Server, Oracle, and MySQL/MariaDB
 /// with `NO_BACKSLASH_ESCAPES` enabled.
@@ -59,7 +61,8 @@ fn write_sql_encoded<W: fmt::Write>(out: &mut W, c: char, _next: Option<char>) -
 /// using MySQL's backslash escape sequences. unicode non-characters are
 /// replaced with a space: a raw one does not end the literal, but MySQL has
 /// no escape for a code point, and passing it through raw would loosen the
-/// encoder.
+/// encoder. the bidi formatting controls (U+202A-U+202E, U+2066-U+2069) pass
+/// through raw, as in [`for_sql`](crate::for_sql).
 ///
 /// # examples
 ///
