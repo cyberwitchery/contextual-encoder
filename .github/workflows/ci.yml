@@ -35,7 +35,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
+      - uses: kunobi-ninja/kache-action@66f8e9fa2c4dc1d4e3e1b2018a2cd8161ae41288 # v1
         with:
           cache-key-prefix: kache-msrv
       # the v4 lockfile is too new for this cargo, and there are no dependencies to lock
@@ -52,7 +52,7 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
+      - uses: kunobi-ninja/kache-action@66f8e9fa2c4dc1d4e3e1b2018a2cd8161ae41288 # v1
         with:
           cache-key-prefix: kache-differential
       - run: cargo fmt --manifest-path differential/Cargo.toml --check
