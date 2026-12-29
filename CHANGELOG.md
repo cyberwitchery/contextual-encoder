@@ -1,6 +1,6 @@
 # changelog
 
-## Unreleased
+## [0.13.0] - 2026-12-29
 
 - **breaking:** `for_json` now escapes `&` as `\u0026`. raw in an XHTML `<script>`, where character references are resolved before the script runs, `&quot;` in the data ended the string and let the rest run as code
 - the docs of `for_json`, `for_sql` and `for_sql_backslash` now say that the bidi formatting controls (U+202A-U+202E, U+2066-U+2069) pass through raw, and why
